@@ -1,0 +1,6 @@
+Docker Desktop Installer.exe
+*.exe
+*.zip
+.git
+node_modules
+Keeplife.ps1

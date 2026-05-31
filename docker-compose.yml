@@ -1,0 +1,57 @@
+services:
+  mc:
+    image: itzg/minecraft-server:latest
+    container_name: mc-server
+    user: "0:0"
+    ports:
+      - "60670:60670"
+      - "25575:25575"
+    environment:
+      TZ: "Asia/Taipei"
+      EULA: "TRUE"
+      TYPE: "NEOFORGE"
+      VERSION: "1.21.1"
+      MEMORY: "4G"
+      MAX_TICK_TIME: "-1"
+      SERVER_PORT: 60670
+      ENABLE_RCON: "true"
+      RCON_PASSWORD: "${MC_RCON_PASSWORD}" 
+      RCON_PORT: 25575
+      USE_AIKAR_FLAGS: "true"
+    volumes:
+      - ./data:/data
+    restart: unless-stopped
+
+  tiktok-app:
+    build: .
+    container_name: tiktok-connector
+    ports:
+      - "3000:3000"
+    depends_on:
+      - mc
+    environment:
+      TZ: "Asia/Taipei"
+      RCON_HOST: "mc"
+      RCON_PASS: "${MC_RCON_PASSWORD}"
+      TIKTOK_USER: "${TIKTOK_USER}"
+    restart: always
+
+  ngrok:
+    image: ngrok/ngrok:latest
+    restart: always
+    environment:
+      TZ: "Asia/Taipei"
+      NGROK_AUTHTOKEN: "${NGROK_TOKEN}" 
+    command:
+      - http
+      - tiktok-app:3000
+
+  playit:
+    image: playitcloud/playit:latest
+    container_name: playit-agent
+    restart: always
+    network_mode: "service:mc"
+    volumes:
+      - ./playit:/etc/playit
+    environment:
+      - SECRET_KEY=${PLAYIT_SECRET_KEY} 

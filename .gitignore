@@ -1,0 +1,10 @@
+# 排除安裝檔與依賴
+Docker Desktop Installer.exe
+node_modules/
+
+# 排除執行期與敏感資料
+data/
+playit/
+
+# 如果未來有使用環境變數
+.env
